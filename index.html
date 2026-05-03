@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'ura Memory Game Helper</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #111;
+        color: white;
+        margin: 0;
+        padding: 10px;
+    }
+
+    h1 {
+        margin-top: 10px;
+        font-size: 1.8rem;
+    }
+
+    h2 {
+        font-size: 1.2rem;
+        margin-top: 10px;
+    }
+
+    .icons, .sequence {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 15px 0;
+    }
+
+    .icon {
+        width: clamp(55px, 18vw, 80px);
+        height: clamp(55px, 18vw, 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(18px, 5vw, 26px);
+        font-weight: bold;
+        border-radius: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .icon:active {
+        transform: scale(0.9);
+    }
+
+    .used {
+        opacity: 0.3;
+        pointer-events: none;
+    }
+
+    .sequence .icon {
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.15s, opacity 0.2s;
+    }
+
+    .sequence .icon:hover {
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    .sequence .icon:active {
+        transform: scale(0.9);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 18px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 8px;
+        border: none;
+        background: #444;
+        color: white;
+    }
+
+    button:hover {
+        background: #666;
+    }
+
+    .T { background: #3498db; }
+    .X { background: #e74c3c; }
+    .O { background: #f1c40f; color: black; }
+    .Diamond { background: #9b59b6; }
+    .Triangle { background: #2ecc71; }
+</style>
+</head>
+
+<body>
+
+<h1>L'ura Memory Game Helper</h1>
+
+<div class="icons" id="iconPool">
+    <div class="icon T" data-type="T">T</div>
+    <div class="icon X" data-type="X">X</div>
+    <div class="icon O" data-type="O">O</div>
+    <div class="icon Diamond" data-type="Diamond">◆</div>
+    <div class="icon Triangle" data-type="Triangle">▲</div>
+</div>
+
+<h2>Sequence</h2>
+<div class="sequence" id="sequence"></div>
+
+<button onclick="reset()">Reset</button>
+
+<script>
+const pool = document.getElementById("iconPool");
+const sequence = document.getElementById("sequence");
+
+pool.addEventListener("click", (e) => {
+    const icon = e.target.closest(".icon");
+    if (!icon || icon.classList.contains("used")) return;
+
+    const type = icon.dataset.type;
+
+    const clone = icon.cloneNode(true);
+    clone.classList.remove("used");
+    clone.dataset.type = type;
+
+    sequence.appendChild(clone);
+
+    icon.classList.add("used");
+});
+
+sequence.addEventListener("click", (e) => {
+    const icon = e.target.closest(".icon");
+    if (!icon) return;
+
+    const type = icon.dataset.type;
+
+    icon.remove();
+
+    const original = document.querySelector(`.icons .icon[data-type="${type}"]`);
+    if (original) {
+        original.classList.remove("used");
+    }
+});
+
+function reset() {
+    sequence.innerHTML = "";
+    document.querySelectorAll(".icon").forEach(icon => {
+        icon.classList.remove("used");
+    });
+}
+</script>
+
+</body>
+</html>
